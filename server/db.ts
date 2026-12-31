@@ -10,9 +10,11 @@ const __dirname = path.dirname(__filename);
 const require = createRequire(import.meta.url);
 
 const isServerless = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
-const DATA_DIR = isServerless
-  ? path.join(os.tmpdir(), 'coins-studio-demo')
-  : path.resolve(__dirname, '..', 'data');
+const DATA_DIR = process.env.DATA_DIR
+  ? path.resolve(process.env.DATA_DIR)
+  : isServerless
+    ? path.join(os.tmpdir(), 'coins-studio-demo')
+    : path.resolve(process.cwd(), 'data');
 
 try {
   fs.mkdirSync(DATA_DIR, { recursive: true });
