@@ -1,0 +1,11 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Access keys and admin authentication are managed strictly on the private backend server.
+    // Keep client-side Firestore access completely locked down.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

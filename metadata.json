@@ -1,0 +1,6 @@
+{
+  "name": "Get Coins — Recharge & Checkout Demo",
+  "description": "TikTok Coins recharge and checkout interface with live public TikTok profile lookup.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

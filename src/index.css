@@ -1,0 +1,92 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --color-brand: #fe2c55;
+  --color-brand-hover: #e6264b;
+  --color-brand-tint: #fff1f3;
+  --color-brand-border: #ff8da3;
+  --color-page: #f8f8f8;
+  --color-secure-bg: #e8faf0;
+  --color-secure-text: #00a862;
+}
+
+@layer base {
+  body {
+    background-color: #f8f8f8;
+    color: #161823;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* Custom radio button styling */
+.custom-radio {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid #d1d5db;
+  border-radius: 9999px;
+  outline: none;
+  cursor: pointer;
+  position: relative;
+  transition: border-color 0.12s ease;
+  flex-shrink: 0;
+}
+.custom-radio:checked {
+  border-color: #fe2c55;
+  border-width: 2px;
+}
+.custom-radio:checked::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 11px;
+  height: 11px;
+  border-radius: 9999px;
+  background-color: #fe2c55;
+}
+
+/* GPU-friendly modal animation */
+@keyframes modalPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.96) translate3d(0, 6px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+.animate-modal {
+  animation: modalPop 0.16s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+/* GPU-composited TikTok-style dots animation (no z-index layout churn) */
+@keyframes orbitLeft {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(14px, 0, 0) scale(0.92);
+  }
+}
+@keyframes orbitRight {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-14px, 0, 0) scale(1.08);
+  }
+}
+.dot-pink {
+  animation: orbitLeft 0.85s infinite ease-in-out;
+  will-change: transform;
+}
+.dot-cyan {
+  animation: orbitRight 0.85s infinite ease-in-out;
+  will-change: transform;
+}
