@@ -1,6 +1,6 @@
 import express from 'express';
 import serverless from 'serverless-http';
-import { createApp } from '../../server/app.ts';
+import { createApp } from './app.ts';
 
 const wrapper = express();
 

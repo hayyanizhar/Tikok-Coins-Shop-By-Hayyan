@@ -37,7 +37,7 @@ export default function AccessGate({
       const contentType = response.headers.get('content-type') ?? '';
       if (!contentType.includes('application/json')) {
         setError(
-          'Backend server is not running on this host. Netlify Drop only hosts static files—use AI Studio Publish, Render, or Railway instead.',
+          `Backend server did not respond properly (HTTP ${response.status}). Please wait a moment and try again.`,
         );
         return;
       }

@@ -3,11 +3,6 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import { fileURLToPath } from 'node:url';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const require = createRequire(import.meta.url);
 
 const isServerless = Boolean(
   process.env.VERCEL || process.env.NETLIFY || process.env.AWS_LAMBDA_FUNCTION_NAME,
@@ -69,7 +64,16 @@ interface SqliteDatabaseLike {
 let db: SqliteDatabaseLike | null = null;
 
 try {
-  const sqliteModule = require('node:sqlite') as {
+  const sqliteLoader =
+    typeof require === 'function'
+      ? require
+      : typeof import.meta?.url === 'string' && import.meta.url
+        ? createRequire(import.meta.url)
+        : null;
+  if (!sqliteLoader) {
+    throw new Error('SQLite module loader unavailable');
+  }
+  const sqliteModule = sqliteLoader('node:sqlite') as {
     DatabaseSync: new (filename: string) => SqliteDatabaseLike;
   };
   const instance = new sqliteModule.DatabaseSync(DB_PATH);

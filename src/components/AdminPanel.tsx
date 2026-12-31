@@ -128,7 +128,7 @@ export default function AdminPanel({
       if (!contentType.includes('application/json')) {
         setAuthMode('claimed');
         setAuthError(
-          'Backend server is not running on this host. Netlify Drop only hosts static files—use AI Studio Publish, Render, or Railway instead.',
+          `Backend server did not respond properly (HTTP ${res.status}). Please wait a moment and try again.`,
         );
         return;
       }
@@ -225,7 +225,7 @@ export default function AdminPanel({
       const contentType = res.headers.get('content-type') ?? '';
       if (!contentType.includes('application/json')) {
         setAuthError(
-          'Backend server is not running on this host. Netlify Drop only hosts static files—use AI Studio Publish, Render, or Railway instead.',
+          `Backend server did not respond properly (HTTP ${res.status}). Please wait a moment and try again.`,
         );
         return;
       }
