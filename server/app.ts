@@ -586,7 +586,10 @@ export function createApp(): express.Express {
   });
 
   // Periodically mark expired keys and remove stale sessions on persistent servers.
-  if (!process.env.VERCEL) {
+  const isServerless = Boolean(
+    process.env.VERCEL || process.env.NETLIFY || process.env.AWS_LAMBDA_FUNCTION_NAME,
+  );
+  if (!isServerless) {
     const pruneInterval = setInterval(() => {
       pruneExpiredRecords();
     }, 30_000);
