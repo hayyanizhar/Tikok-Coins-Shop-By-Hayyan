@@ -1,3 +1,10 @@
+var __require = /* @__PURE__ */ ((x) => typeof require !== "undefined" ? require : typeof Proxy !== "undefined" ? new Proxy(x, {
+  get: (a, b) => (typeof require !== "undefined" ? require : a)[b]
+}) : x)(function(x) {
+  if (typeof require !== "undefined") return require.apply(this, arguments);
+  throw Error('Dynamic require of "' + x + '" is not supported');
+});
+
 // server/app.ts
 import dotenv from "dotenv";
 import express from "express";
@@ -8,11 +15,9 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { createRequire } from "node:module";
-import { fileURLToPath } from "node:url";
-var __filename = fileURLToPath(import.meta.url);
-var __dirname = path.dirname(__filename);
-var require2 = createRequire(import.meta.url);
-var isServerless = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+var isServerless = Boolean(
+  process.env.VERCEL || process.env.NETLIFY || process.env.AWS_LAMBDA_FUNCTION_NAME
+);
 var DATA_DIR = process.env.DATA_DIR ? path.resolve(process.env.DATA_DIR) : isServerless ? path.join(os.tmpdir(), "coins-studio-demo") : path.resolve(process.cwd(), "data");
 try {
   fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -35,7 +40,11 @@ var ADMIN_SESSION_TTL_MS = 12 * 60 * 60 * 1e3;
 var DEFAULT_PERMANENT_SESSION_TTL_MS = 24 * 60 * 60 * 1e3;
 var db = null;
 try {
-  const sqliteModule = require2("node:sqlite");
+  const sqliteLoader = typeof __require === "function" ? __require : typeof import.meta?.url === "string" && import.meta.url ? createRequire(import.meta.url) : null;
+  if (!sqliteLoader) {
+    throw new Error("SQLite module loader unavailable");
+  }
+  const sqliteModule = sqliteLoader("node:sqlite");
   const instance = new sqliteModule.DatabaseSync(DB_PATH);
   instance.exec(`
     PRAGMA journal_mode = WAL;
@@ -1040,7 +1049,10 @@ function createApp() {
     res.setHeader("Referrer-Policy", "no-referrer");
     next();
   });
-  if (!process.env.VERCEL) {
+  const isServerless2 = Boolean(
+    process.env.VERCEL || process.env.NETLIFY || process.env.AWS_LAMBDA_FUNCTION_NAME
+  );
+  if (!isServerless2) {
     const pruneInterval = setInterval(() => {
       pruneExpiredRecords();
     }, 3e4);
